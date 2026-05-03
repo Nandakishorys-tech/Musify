@@ -70,8 +70,23 @@ const songs = [
         dateAdded: "1 month ago",
         duration: "5:05",
         src: "https://res.cloudinary.com/dvimls6sq/video/upload/q_auto/f_auto/v1777821957/Ada_All_Thotta_Boopathi_-_Mani_Sharma_Shankar_Mahadevan_nvx9zr.mp3"
+    },
+    {
+        title: "Pappi Appacha",
+        artist: "Ranjith, Gemon",
+        album: "Pappi Appacha",
+        dateAdded: "Just now",
+        duration: "4:15",
+        src: "https://res.cloudinary.com/dvimls6sq/video/upload/q_auto/f_auto/v1777828474/Pappi_Appacha_-_Ranjith_Gemon_qatipa.mp3"
     }
 ];
+
+// State
+let customPlaylists = {};
+let currentSongs = songs; // Points to active playlist or main songs array
+let songIndex = 0;
+let isPlaying = false;
+let targetSongForPlaylist = null; // Used by context menu
 
 // DOM Elements
 const audioPlayer = document.getElementById('audio-player');
@@ -91,28 +106,40 @@ const currentArtist = document.getElementById('current-artist');
 const songListEl = document.getElementById('song-list');
 
 const searchInput = document.getElementById('search-input');
-const uploadBtn = document.getElementById('upload-btn');
-const fileUpload = document.getElementById('file-upload');
-
-let songIndex = 0;
-let isPlaying = false;
+const searchSuggestions = document.getElementById('search-suggestions');
+const createPlaylistBtn = document.getElementById('create-playlist-btn');
+const sidebarPlaylists = document.getElementById('sidebar-playlists');
+const contextMenu = document.getElementById('context-menu');
+const contextPlaylistList = document.getElementById('context-playlist-list');
+const homeBtn = document.getElementById('home-btn');
 
 // Initialize App
 function init() {
     renderSongList();
-    loadSong(songs[songIndex]);
-    
-    // Set initial volumes
+    if(currentSongs.length > 0) {
+        loadSong(currentSongs[songIndex]);
+    }
     audioPlayer.volume = 1;
 }
 
 // Render Songs
 function renderSongList() {
     songListEl.innerHTML = '';
-    songs.forEach((song, index) => {
+    
+    if (currentSongs.length === 0) {
+        songListEl.innerHTML = '<div style="padding: 24px; color: var(--text-base);">This playlist is empty. Add songs from the Home view!</div>';
+        return;
+    }
+
+    currentSongs.forEach((song, index) => {
         const item = document.createElement('div');
         item.classList.add('song-item');
         item.setAttribute('data-index', index);
+        
+        // Highlight active song
+        if (song === currentSongs[songIndex]) {
+            item.classList.add('active');
+        }
         
         item.innerHTML = `
             <div class="col-index">
@@ -128,13 +155,27 @@ function renderSongList() {
             </div>
             <div class="col-album">${song.album}</div>
             <div class="col-date">${song.dateAdded}</div>
-            <div class="col-duration">${song.duration}</div>
+            <div class="col-duration">
+                <button class="song-options-btn"><i class="fas fa-ellipsis-h"></i></button>
+                <span style="margin-left: 12px;">${song.duration}</span>
+            </div>
         `;
         
-        item.addEventListener('click', () => {
+        // Click on song to play
+        item.addEventListener('click', (e) => {
+            // Prevent playing if options button is clicked
+            if (e.target.closest('.song-options-btn')) return;
+            
             songIndex = index;
-            loadSong(songs[songIndex]);
+            loadSong(currentSongs[songIndex]);
             playSong();
+        });
+
+        // Click on options button
+        const optionsBtn = item.querySelector('.song-options-btn');
+        optionsBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent playing song
+            showContextMenu(e, song);
         });
         
         songListEl.appendChild(item);
@@ -143,6 +184,7 @@ function renderSongList() {
 
 // Load Song
 function loadSong(song) {
+    if (!song) return;
     currentTitle.textContent = song.title;
     currentArtist.textContent = song.artist;
     audioPlayer.src = song.src;
@@ -155,7 +197,7 @@ function loadSong(song) {
     if(activeSong) activeSong.classList.add('active');
 }
 
-// Play Song
+// Play / Pause Logic
 function playSong() {
     isPlaying = true;
     playIcon.classList.remove('fa-play');
@@ -164,7 +206,6 @@ function playSong() {
     audioPlayer.play();
 }
 
-// Pause Song
 function pauseSong() {
     isPlaying = false;
     playIcon.classList.remove('fa-pause');
@@ -173,42 +214,38 @@ function pauseSong() {
     audioPlayer.pause();
 }
 
-// Prev Song
 function prevSong() {
+    if (currentSongs.length === 0) return;
     songIndex--;
     if (songIndex < 0) {
-        songIndex = songs.length - 1;
+        songIndex = currentSongs.length - 1;
     }
-    loadSong(songs[songIndex]);
+    loadSong(currentSongs[songIndex]);
     playSong();
 }
 
-// Next Song
 function nextSong() {
+    if (currentSongs.length === 0) return;
     songIndex++;
-    if (songIndex > songs.length - 1) {
+    if (songIndex > currentSongs.length - 1) {
         songIndex = 0;
     }
-    loadSong(songs[songIndex]);
+    loadSong(currentSongs[songIndex]);
     playSong();
 }
 
-// Update Progress
+// Progress Bar
 function updateProgress(e) {
     const { duration, currentTime } = e.srcElement;
     
-    // Update Progress Bar Width
     const progressPercent = (currentTime / duration) * 100;
     progressBar.style.width = `${progressPercent}%`;
     
-    // Calculate display time
     let currentMins = Math.floor(currentTime / 60);
     let currentSecs = Math.floor(currentTime % 60);
     if(currentSecs < 10) currentSecs = `0${currentSecs}`;
     
-    if(currentMins && currentSecs) {
-       currentTimeEl.textContent = `${currentMins}:${currentSecs}`;
-    }
+    if(currentMins && currentSecs) currentTimeEl.textContent = `${currentMins}:${currentSecs}`;
 
     if(duration) {
         let durationMins = Math.floor(duration / 60);
@@ -218,85 +255,175 @@ function updateProgress(e) {
     }
 }
 
-// Set Progress
 function setProgress(e) {
     const width = this.clientWidth;
     const clickX = e.offsetX;
     const duration = audioPlayer.duration;
-    
     audioPlayer.currentTime = (clickX / width) * duration;
 }
 
-// Event Listeners
-playPauseBtn.addEventListener('click', () => {
-    const isPlayingNow = playIcon.classList.contains('fa-pause');
-    if (isPlayingNow) {
-        pauseSong();
+// Search Suggestions functionality
+searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase().trim();
+    searchSuggestions.innerHTML = '';
+    
+    if (term === '') {
+        searchSuggestions.style.display = 'none';
+        return;
+    }
+    
+    // Search only in the main songs array globally
+    const matches = songs.filter(song => 
+        song.title.toLowerCase().includes(term) || 
+        song.artist.toLowerCase().includes(term)
+    );
+    
+    if (matches.length > 0) {
+        matches.forEach(song => {
+            const item = document.createElement('div');
+            item.classList.add('suggestion-item');
+            item.innerHTML = `
+                <img src="cover.png" class="suggestion-img">
+                <div class="suggestion-details">
+                    <span class="suggestion-title">${song.title}</span>
+                    <span class="suggestion-artist">${song.artist}</span>
+                </div>
+            `;
+            
+            // Click suggestion to play immediately
+            item.addEventListener('click', () => {
+                // Switch context to main songs array so queue works normally
+                currentSongs = songs;
+                songIndex = songs.indexOf(song);
+                document.querySelector('.playlist-title').textContent = "Top Hits Mix";
+                renderSongList();
+                loadSong(songs[songIndex]);
+                playSong();
+                
+                // Clear search
+                searchInput.value = '';
+                searchSuggestions.style.display = 'none';
+            });
+            
+            searchSuggestions.appendChild(item);
+        });
+        searchSuggestions.style.display = 'block';
     } else {
-        playSong();
+        searchSuggestions.style.display = 'none';
     }
 });
 
-mainPlayBtn.addEventListener('click', () => {
-    if (isPlaying) {
-        pauseSong();
-    } else {
-        playSong();
+// Hide suggestions when clicking outside
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrapper')) {
+        searchSuggestions.style.display = 'none';
+    }
+    if (!e.target.closest('.context-menu')) {
+        contextMenu.style.display = 'none';
     }
 });
 
+// Playlists Logic
+function updateSidebarPlaylists() {
+    sidebarPlaylists.innerHTML = '';
+    for (const playlistName in customPlaylists) {
+        const li = document.createElement('li');
+        li.textContent = playlistName;
+        li.addEventListener('click', () => {
+            // Switch current view to this playlist
+            currentSongs = customPlaylists[playlistName];
+            songIndex = 0;
+            document.querySelector('.playlist-title').textContent = playlistName;
+            
+            // Highlight active in sidebar
+            document.querySelectorAll('.sidebar-playlists li').forEach(el => el.classList.remove('active'));
+            li.classList.add('active');
+            homeBtn.classList.remove('active');
+            
+            renderSongList();
+            if(currentSongs.length > 0) {
+                loadSong(currentSongs[0]);
+                if(isPlaying) playSong();
+            }
+        });
+        sidebarPlaylists.appendChild(li);
+    }
+}
+
+createPlaylistBtn.addEventListener('click', () => {
+    const name = prompt("Enter playlist name:");
+    if (name && name.trim() !== '') {
+        if (!customPlaylists[name]) {
+            customPlaylists[name] = [];
+            updateSidebarPlaylists();
+        } else {
+            alert("Playlist already exists!");
+        }
+    }
+});
+
+// Home Button returns to main songs array
+homeBtn.addEventListener('click', () => {
+    currentSongs = songs;
+    document.querySelector('.playlist-title').textContent = "Top Hits Mix";
+    homeBtn.classList.add('active');
+    document.querySelectorAll('.sidebar-playlists li').forEach(el => el.classList.remove('active'));
+    renderSongList();
+});
+
+// Context Menu (Add to Playlist)
+function showContextMenu(e, song) {
+    targetSongForPlaylist = song;
+    contextPlaylistList.innerHTML = '';
+    
+    const playlistNames = Object.keys(customPlaylists);
+    if (playlistNames.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = "No playlists created";
+        li.style.color = "var(--text-base)";
+        contextPlaylistList.appendChild(li);
+    } else {
+        playlistNames.forEach(name => {
+            const li = document.createElement('li');
+            li.textContent = name;
+            li.addEventListener('click', () => {
+                // Avoid duplicates
+                if (!customPlaylists[name].includes(targetSongForPlaylist)) {
+                    customPlaylists[name].push(targetSongForPlaylist);
+                }
+                contextMenu.style.display = 'none';
+                
+                // if we are currently viewing that playlist, re-render
+                if (currentSongs === customPlaylists[name]) {
+                    renderSongList();
+                }
+            });
+            contextPlaylistList.appendChild(li);
+        });
+    }
+
+    contextMenu.style.display = 'block';
+    
+    // Position menu near cursor
+    let x = e.clientX;
+    let y = e.clientY;
+    
+    // Keep it on screen
+    if (x + 160 > window.innerWidth) x = window.innerWidth - 160;
+    if (y + 150 > window.innerHeight) y = window.innerHeight - 150;
+    
+    contextMenu.style.left = `${x}px`;
+    contextMenu.style.top = `${y}px`;
+}
+
+// Global Event Listeners
+playPauseBtn.addEventListener('click', () => isPlaying ? pauseSong() : playSong());
+mainPlayBtn.addEventListener('click', () => isPlaying ? pauseSong() : playSong());
 prevBtn.addEventListener('click', prevSong);
 nextBtn.addEventListener('click', nextSong);
 audioPlayer.addEventListener('timeupdate', updateProgress);
 progressArea.addEventListener('click', setProgress);
 audioPlayer.addEventListener('ended', nextSong);
 
-// Search functionality
-searchInput.addEventListener('input', (e) => {
-    const term = e.target.value.toLowerCase();
-    const allItems = document.querySelectorAll('.song-item');
-    allItems.forEach((item, index) => {
-        const song = songs[index];
-        if (song.title.toLowerCase().includes(term) || song.artist.toLowerCase().includes(term)) {
-            item.style.display = 'grid';
-        } else {
-            item.style.display = 'none';
-        }
-    });
-});
-
-// Upload functionality
-uploadBtn.addEventListener('click', () => {
-    fileUpload.click();
-});
-
-fileUpload.addEventListener('change', (e) => {
-    const files = e.target.files;
-    if (files.length === 0) return;
-    
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileUrl = URL.createObjectURL(file);
-        
-        songs.push({
-            title: file.name.replace(/\.[^/.]+$/, ""),
-            artist: "Local Upload",
-            album: "Local Files",
-            dateAdded: "Just now",
-            duration: "-:--",
-            src: fileUrl
-        });
-    }
-    
-    renderSongList();
-    
-    // Maintain active class
-    const activeSong = document.querySelector(`.song-item[data-index="${songIndex}"]`);
-    if(activeSong) activeSong.classList.add('active');
-    
-    // Trigger search filter
-    searchInput.dispatchEvent(new Event('input'));
-});
-
-// Run init
+// Start
 init();
