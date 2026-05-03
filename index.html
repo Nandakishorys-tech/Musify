@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musify - Web Player</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="logo.png" alt="Musify Logo">
+                <span>Musify</span>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="active"><a href="#"><i class="fas fa-home"></i> <span>Home</span></a></li>
+                <li><a href="#"><i class="fas fa-search"></i> <span>Search</span></a></li>
+                <li><a href="#"><i class="fas fa-book-open"></i> <span>Your Library</span></a></li>
+            </ul>
+
+            <div class="sidebar-actions">
+                <button class="action-btn"><i class="fas fa-plus-square"></i> Create Playlist</button>
+                <button class="action-btn"><i class="fas fa-heart" style="background: linear-gradient(135deg, #450af5, #c4efd9); padding: 5px; border-radius: 2px; color: white;"></i> Liked Songs</button>
+                <button class="action-btn" id="upload-btn"><i class="fas fa-upload" style="background: linear-gradient(135deg, #1db954, #1ed760); padding: 5px; border-radius: 2px; color: white;"></i> Upload Music</button>
+                <input type="file" id="file-upload" accept="audio/*" multiple style="display: none;">
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="nav-buttons">
+                        <button class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                        <button class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="search-container">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="search-input" placeholder="What do you want to listen to?">
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <button class="upgrade-btn">Explore Premium</button>
+                    <div class="profile-icon"><i class="far fa-user"></i></div>
+                </div>
+            </header>
+
+            <div class="playlist-header">
+                <img src="cover.png" alt="Playlist Cover" class="playlist-cover">
+                <div class="playlist-info">
+                    <span class="playlist-type">Playlist</span>
+                    <h1 class="playlist-title">Top Hits Mix</h1>
+                    <p class="playlist-description">The best tracks curated just for you. Cover art provided by Musify.</p>
+                    <div class="playlist-meta">
+                        <img src="logo.png" alt="Musify" class="meta-logo">
+                        <span class="meta-author">Musify</span>
+                        <span class="meta-stats">• 9 songs, about 35 min</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="playlist-actions">
+                <button class="play-btn large" id="main-play-btn"><i class="fas fa-play"></i></button>
+                <button class="icon-btn"><i class="far fa-heart"></i></button>
+                <button class="icon-btn"><i class="fas fa-ellipsis-h"></i></button>
+            </div>
+
+            <div class="song-list-container">
+                <div class="song-list-header">
+                    <div class="col-title"># &nbsp; Title</div>
+                    <div class="col-album">Album</div>
+                    <div class="col-date">Date added</div>
+                    <div class="col-duration"><i class="far fa-clock"></i></div>
+                </div>
+                <div class="song-list" id="song-list">
+                    <!-- Songs will be injected here via JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Playbar -->
+    <footer class="playbar">
+        <div class="now-playing">
+            <img src="cover.png" alt="Now Playing" class="now-playing-cover" id="current-cover">
+            <div class="now-playing-info">
+                <div class="song-name" id="current-title">Select a song</div>
+                <div class="artist-name" id="current-artist">-</div>
+            </div>
+            <button class="icon-btn"><i class="far fa-heart"></i></button>
+        </div>
+
+        <div class="player-controls">
+            <div class="control-buttons">
+                <button class="icon-btn"><i class="fas fa-random"></i></button>
+                <button class="icon-btn" id="prev-btn"><i class="fas fa-step-backward"></i></button>
+                <button class="play-btn small" id="play-pause-btn"><i class="fas fa-play" id="play-icon"></i></button>
+                <button class="icon-btn" id="next-btn"><i class="fas fa-step-forward"></i></button>
+                <button class="icon-btn"><i class="fas fa-redo-alt"></i></button>
+            </div>
+            <div class="progress-container">
+                <span class="time" id="current-time">0:00</span>
+                <div class="progress-bar-bg" id="progress-area">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <span class="time" id="total-duration">0:00</span>
+            </div>
+        </div>
+
+        <div class="volume-controls">
+            <button class="icon-btn"><i class="fas fa-microphone"></i></button>
+            <button class="icon-btn"><i class="fas fa-bars"></i></button>
+            <button class="icon-btn"><i class="fas fa-desktop"></i></button>
+            <div class="volume-bar-container">
+                <button class="icon-btn"><i class="fas fa-volume-up"></i></button>
+                <div class="progress-bar-bg volume-bg">
+                    <div class="progress-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Audio Element -->
+    <audio id="audio-player"></audio>
+    <script src="script.js"></script>
+</body>
+</html>
