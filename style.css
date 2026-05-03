@@ -166,6 +166,10 @@ body {
     gap: 16px;
 }
 
+.search-wrapper {
+    position: relative;
+}
+
 .search-container {
     display: flex;
     align-items: center;
@@ -605,4 +609,132 @@ body {
 
 .volume-bg {
     flex: 1;
+}
+
+/* --- New Features --- */
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: var(--bg-elevated);
+    border-radius: 4px;
+    margin-top: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.suggestion-item:hover {
+    background-color: rgba(255,255,255,0.1);
+}
+
+.suggestion-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.suggestion-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.suggestion-title {
+    color: var(--text-highlight);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.suggestion-artist {
+    color: var(--text-base);
+    font-size: 12px;
+}
+
+.sidebar-playlists {
+    list-style: none;
+    margin-top: 16px;
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    overflow-y: auto;
+    flex: 1;
+}
+
+.sidebar-playlists li {
+    padding: 8px 0;
+    color: var(--text-base);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-playlists li:hover, .sidebar-playlists li.active {
+    color: var(--text-highlight);
+}
+
+.song-options-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-base);
+    cursor: pointer;
+    font-size: 16px;
+    opacity: 0;
+    transition: all 0.2s ease;
+}
+
+.song-item:hover .song-options-btn {
+    opacity: 1;
+}
+
+.song-options-btn:hover {
+    color: var(--text-highlight);
+    transform: scale(1.1);
+}
+
+.context-menu {
+    position: absolute;
+    background-color: #282828;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    padding: 4px;
+    min-width: 160px;
+    z-index: 2000;
+}
+
+.context-menu-title {
+    font-size: 12px;
+    color: var(--text-base);
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 4px;
+}
+
+.context-menu ul {
+    list-style: none;
+}
+
+.context-menu li {
+    padding: 8px 12px;
+    font-size: 14px;
+    color: var(--text-highlight);
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+.context-menu li:hover {
+    background-color: rgba(255,255,255,0.1);
 }
