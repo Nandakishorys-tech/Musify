@@ -20,17 +20,19 @@
             </div>
             
             <ul class="nav-links">
-                <li class="active"><a href="#"><i class="fas fa-home"></i> <span>Home</span></a></li>
+                <li class="active" id="home-btn"><a href="#"><i class="fas fa-home"></i> <span>Home</span></a></li>
                 <li><a href="#"><i class="fas fa-search"></i> <span>Search</span></a></li>
                 <li><a href="#"><i class="fas fa-book-open"></i> <span>Your Library</span></a></li>
             </ul>
 
             <div class="sidebar-actions">
-                <button class="action-btn"><i class="fas fa-plus-square"></i> Create Playlist</button>
+                <button class="action-btn" id="create-playlist-btn"><i class="fas fa-plus-square"></i> Create Playlist</button>
                 <button class="action-btn"><i class="fas fa-heart" style="background: linear-gradient(135deg, #450af5, #c4efd9); padding: 5px; border-radius: 2px; color: white;"></i> Liked Songs</button>
-                <button class="action-btn" id="upload-btn"><i class="fas fa-upload" style="background: linear-gradient(135deg, #1db954, #1ed760); padding: 5px; border-radius: 2px; color: white;"></i> Upload Music</button>
-                <input type="file" id="file-upload" accept="audio/*" multiple style="display: none;">
             </div>
+            
+            <ul class="sidebar-playlists" id="sidebar-playlists">
+                <!-- Custom playlists injected here -->
+            </ul>
         </nav>
 
         <!-- Main Content -->
@@ -41,9 +43,14 @@
                         <button class="nav-btn"><i class="fas fa-chevron-left"></i></button>
                         <button class="nav-btn"><i class="fas fa-chevron-right"></i></button>
                     </div>
-                    <div class="search-container">
-                        <i class="fas fa-search search-icon"></i>
-                        <input type="text" id="search-input" placeholder="What do you want to listen to?">
+                    <div class="search-wrapper">
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="search-input" placeholder="What do you want to listen to?" autocomplete="off">
+                        </div>
+                        <div class="search-suggestions" id="search-suggestions" style="display: none;">
+                            <!-- Suggestions injected here -->
+                        </div>
                     </div>
                 </div>
                 <div class="user-profile">
@@ -126,6 +133,14 @@
             </div>
         </div>
     </footer>
+
+    <!-- Context Menu for Playlist -->
+    <div class="context-menu" id="context-menu" style="display: none;">
+        <div class="context-menu-title">Add to Playlist</div>
+        <ul id="context-playlist-list">
+            <!-- Playlists injected here -->
+        </ul>
+    </div>
 
     <!-- Audio Element -->
     <audio id="audio-player"></audio>
